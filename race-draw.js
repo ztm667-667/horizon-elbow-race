@@ -1,7 +1,8 @@
 const RaceDraw = (() => {
   const highPool = [
     'PithyFan9168', 'KIT Tgsbxajs', 'Autright', 'LemonDuck5254', 'R97 Blake',
-    'Y1HCX', 'yanyuan6530', 'mang guo4731', 'WorryingApple40'
+    'Y1HCX', 'yanyuan6530', 'mang guo4731', 'WorryingApple40', 'LSP Kitayama',
+    'Artoria7402'
   ];
   const cleanName = name => name.trim().replace(/(?:\s*[、，,；;])+$/u, '').trimEnd();
   const normalizedName = name => cleanName(name).replace(/\s+/g, '').toLowerCase();
