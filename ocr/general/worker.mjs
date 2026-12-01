@@ -4,6 +4,96 @@ self.document = {createElement: () => new OffscreenCanvas(1, 1)};
 self.HTMLCanvasElement = OffscreenCanvas;
 self.HTMLImageElement = class {};
 
+// Decoded byte counts of the shipped runtime. They only drive the progress
+// bar; a mismatch can never break loading.
+const expectedBytes = {
+  engine: 10565163,
+  wasm: 14848852,
+  loader: 9182,
+  detection: 1792000,
+  recognition: 4526080
+};
+const order = ['engine', 'wasm', 'loader', 'detection', 'recognition'];
+const stageOf = {engine: 'runtime', wasm: 'runtime', loader: 'runtime', detection: 'models', recognition: 'models'};
+
+let enginePromise = null;
+let fatalReported = false;
+let lastReport = {stage: '', percent: -1, at: 0};
+const queue = [];
+const cancelled = new Set();
+let draining = false;
+
+function post(message) {
+  self.postMessage(message);
+}
+
+function describe(error) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function report(stage, loaded, total, percent) {
+  const now = Date.now();
+  if (stage === lastReport.stage && percent === lastReport.percent && now - lastReport.at < 400) return;
+  lastReport = {stage, percent, at: now};
+  post({type: 'progress', stage, loaded, total, percent});
+}
+
+// Stream the response once so the browser caches it; the engine then re-reads
+// the same URL from cache. Bytes are counted, not retained.
+async function download(url, expected, onLoaded) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('无法下载识别资源（HTTP ' + response.status + '）');
+  if (!response.body) {
+    onLoaded(expected);
+    return;
+  }
+  const reader = response.body.getReader();
+  let loaded = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    loaded += value.byteLength;
+    onLoaded(Math.min(loaded, expected));
+  }
+}
+
+async function loadAssets(assets) {
+  const total = order.reduce((sum, key) => sum + expectedBytes[key], 0);
+  let done = 0;
+  for (const key of order) {
+    const asset = assets[key];
+    if (typeof asset !== 'string') {
+      done += expectedBytes[key];
+      continue;
+    }
+    const stage = stageOf[key];
+    report(stage, done, total, Math.min(99, Math.max(1, Math.round(done / total * 100))));
+    await download(asset, expectedBytes[key], loaded => {
+      const current = done + loaded;
+      report(stage, current, total, Math.min(99, Math.max(1, Math.round(current / total * 100))));
+    });
+    done += expectedBytes[key];
+  }
+}
+
+async function createEngine(assets) {
+  await loadAssets(assets);
+  // The single-file build ships each asset as bytes; turn them into URLs once.
+  for (const [name, asset] of Object.entries(assets)) {
+    if (typeof asset === 'string') continue;
+    assets[name] = URL.createObjectURL(new Blob([asset.bytes], {type: asset.type}));
+  }
+  report('init', 0, 0, null);
+  const {PaddleOCR} = await import(assets.engine);
+  return PaddleOCR.create({
+    textDetectionModelName: 'PP-OCRv6_tiny_det',
+    textRecognitionModelName: 'PP-OCRv6_tiny_rec',
+    textDetectionModelAsset: {url: assets.detection},
+    textRecognitionModelAsset: {url: assets.recognition},
+    ortOptions: {backend: 'wasm', numThreads: 1, wasmPaths: {wasm: assets.wasm, mjs: assets.loader}}
+  });
+}
+
 function lineBounds(poly, canvas) {
   const xs = poly.map(point => point[0]);
   const ys = poly.map(point => point[1]);
@@ -53,26 +143,12 @@ function coloredSuffix(canvas, line) {
   return {crop, prefix: match[1]};
 }
 
-self.onmessage = async ({data: {image, assets}}) => {
-  let engine;
-  let bitmap;
-  const embeddedUrls = [];
+async function runJob(engine, {id, image}) {
+  if (cancelled.has(id)) return '';
+  const bitmap = await createImageBitmap(image);
   try {
-    bitmap = await createImageBitmap(image);
-    for (const [name, asset] of Object.entries(assets)) {
-      if (typeof asset === 'string') continue;
-      assets[name] = URL.createObjectURL(new Blob([asset.bytes], {type: asset.type}));
-      embeddedUrls.push(assets[name]);
-    }
-    const {PaddleOCR} = await import(assets.engine);
-    engine = await PaddleOCR.create({
-      textDetectionModelName: 'PP-OCRv6_tiny_det',
-      textRecognitionModelName: 'PP-OCRv6_tiny_rec',
-      textDetectionModelAsset: {url: assets.detection},
-      textRecognitionModelAsset: {url: assets.recognition},
-      ortOptions: {backend: 'wasm', numThreads: 1, wasmPaths: {wasm: assets.wasm, mjs: assets.loader}}
-    });
-    self.postMessage({phase: 'recognizing'});
+    if (cancelled.has(id)) return '';
+    post({type: 'recognizing', id});
     const longEdge = Math.max(bitmap.width, bitmap.height);
     const scale = longEdge < 650 ? 1.5 : Math.min(1, 2048 / longEdge);
     const canvas = new OffscreenCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
@@ -80,6 +156,7 @@ self.onmessage = async ({data: {image, assets}}) => {
     const [result] = await engine.predict(canvas);
     const lines = [];
     for (const line of result.items) {
+      if (cancelled.has(id)) break;
       if (line.score < .35) continue;
       const suffix = coloredSuffix(canvas, line);
       if (suffix) {
@@ -96,12 +173,52 @@ self.onmessage = async ({data: {image, assets}}) => {
       }
       lines.push(line.text.trim());
     }
-    self.postMessage({text: lines.join('\n')});
-  } catch (error) {
-    self.postMessage({error: error instanceof Error ? error.message : String(error)});
+    return lines.join('\n');
   } finally {
-    bitmap?.close();
-    await engine?.dispose();
-    for (const url of embeddedUrls) URL.revokeObjectURL(url);
+    bitmap.close();
+  }
+}
+
+async function drain() {
+  if (draining) return;
+  draining = true;
+  while (queue.length) {
+    const job = queue.shift();
+    try {
+      if (!enginePromise) throw new Error('识别引擎尚未启动');
+      const engine = await enginePromise;
+      const text = await runJob(engine, job);
+      post({type: 'result', id: job.id, text});
+    } catch (error) {
+      post({type: 'error', id: job.id, message: describe(error)});
+    } finally {
+      cancelled.delete(job.id);
+    }
+  }
+  draining = false;
+}
+
+self.onmessage = ({data}) => {
+  if (!data) return;
+  if (data.type === 'init') {
+    if (enginePromise) return;
+    enginePromise = createEngine(data.assets).then(engine => {
+      post({type: 'ready'});
+      return engine;
+    });
+    enginePromise.catch(error => {
+      if (fatalReported) return;
+      fatalReported = true;
+      post({type: 'fatal', message: describe(error)});
+    });
+    return;
+  }
+  if (data.type === 'recognize') {
+    queue.push(data);
+    void drain();
+    return;
+  }
+  if (data.type === 'cancel') {
+    cancelled.add(data.id);
   }
 };

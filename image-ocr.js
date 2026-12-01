@@ -3,43 +3,13 @@
   const pickImage = document.querySelector('#pick-image');
   const cancelButton = document.querySelector('#cancel-recognition');
   const imageStatus = document.querySelector('#image-status');
+  const progressBar = document.querySelector('#ocr-progress');
   const review = document.querySelector('#ocr-review');
   const recognizedText = document.querySelector('#ocr-text');
   const roster = document.querySelector('#names');
-  const vendor = new URL('./ocr/', window.location.href);
-  let loadEngine;
+  const hasEmbeddedOcr = Boolean(document.querySelector('#general-ocr-assets'));
   let requestNumber = 0;
   let cancelRecognition;
-
-  function getEngine() {
-    if (typeof window.Tesseract?.createWorker === 'function') return Promise.resolve(window.Tesseract);
-    if (!loadEngine) {
-      loadEngine = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = new URL('tesseract.min.js', vendor).href;
-        function fail(error) {
-          clearTimeout(timer);
-          script.remove();
-          reject(error);
-        }
-        const timer = setTimeout(() => fail(new DOMException('识别引擎加载超时', 'TimeoutError')), 25_000);
-        script.onload = () => {
-          if (typeof window.Tesseract?.createWorker !== 'function') {
-            fail(new Error('识别引擎未初始化'));
-            return;
-          }
-          clearTimeout(timer);
-          resolve(window.Tesseract);
-        };
-        script.onerror = () => fail(new Error('无法加载识别引擎'));
-        document.head.append(script);
-      }).catch(error => {
-        loadEngine = null;
-        throw error;
-      });
-    }
-    return loadEngine;
-  }
 
   function clearReview() {
     review.hidden = true;
@@ -47,7 +17,7 @@
   }
 
   function canRecognizeImage() {
-    if (location.protocol === 'file:') {
+    if (location.protocol === 'file:' && !hasEmbeddedOcr) {
       imageStatus.textContent = '请通过在线网站或本地 HTTP 地址打开页面，再使用图片识别。';
       return false;
     }
@@ -65,69 +35,21 @@
       .join('\n');
   }
 
-  async function prepareDarkRoster(image) {
-    if (typeof createImageBitmap !== 'function') return null;
-    const bitmap = await createImageBitmap(image);
-    try {
-      const {width, height} = bitmap;
-      // Apply this only to narrow list crops. Photos and full screenshots use normal OCR.
-      if (width < 64 || width > 720 || height < width || height > 2160) return null;
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const context = canvas.getContext('2d', {willReadFrequently: true});
-      context.fillStyle = 'white';
-      context.fillRect(0, 0, width, height);
-      context.drawImage(bitmap, 0, 0);
-      const pixels = context.getImageData(0, 0, width, height);
-      const {data} = pixels;
-      const histogram = new Uint32Array(256);
-      for (let i = 0; i < data.length; i += 4) {
-        // Luminance keeps both yellow highlights and white names brighter than the UI background.
-        const light = Math.round(.2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]);
-        data[i] = light;
-        histogram[light]++;
-      }
-      const percentile = fraction => {
-        let count = 0;
-        for (let light = 0; light < histogram.length; light++) {
-          count += histogram[light];
-          if (count >= fraction * width * height) return light;
-        }
-        return 255;
-      };
-      const background = percentile(.8);
-      const foreground = percentile(.9);
-      const contrast = foreground - background;
-      if (background > 150 || foreground < 175 || contrast < 45) return null;
-
-      const cutoff = Math.round(background + contrast * .55);
-      const range = Math.round(contrast * .7);
-      for (let i = 0; i < data.length; i += 4) {
-        const gray = 255 - (data[i] - cutoff) * 255 / range;
-        // Uint8ClampedArray clamps out-of-range values to white or black.
-        data[i] = data[i + 1] = data[i + 2] = gray;
-      }
-      context.putImageData(pixels, 0, 0);
-
-      // A white margin protects glyphs touching the crop; enlarge only small crops.
-      const padding = 16;
-      const scale = width < 180 ? 2 : 1;
-      const prepared = document.createElement('canvas');
-      prepared.width = width * scale + padding * 2;
-      prepared.height = height * scale + padding * 2;
-      const output = prepared.getContext('2d');
-      output.fillStyle = 'white';
-      output.fillRect(0, 0, prepared.width, prepared.height);
-      output.drawImage(canvas, padding, padding, width * scale, height * scale);
-      return prepared;
-    } finally {
-      bitmap.close();
+  function showProgress(percent) {
+    if (!progressBar) return;
+    if (percent == null) {
+      progressBar.hidden = true;
+      progressBar.removeAttribute('value');
+      return;
     }
+    progressBar.hidden = false;
+    progressBar.value = Math.max(0, Math.min(100, percent));
   }
 
-  function terminateWorker(worker) {
-    if (worker) void worker.terminate().catch(() => {});
+  function hideProgress() {
+    if (!progressBar) return;
+    progressBar.hidden = true;
+    progressBar.removeAttribute('value');
   }
 
   async function recognizeImage(image) {
@@ -136,88 +58,64 @@
       imageStatus.textContent = '图片超过 16 MB。请先裁出名单区域，再试一次。';
       return;
     }
+    if (!window.HorizonGeneralOcr) {
+      imageStatus.textContent = '识别引擎还没加载好。请刷新页面后再试，或手动输入名单。';
+      return;
+    }
 
     const request = ++requestNumber;
     let stopped = false;
-    let worker;
+    const abort = new AbortController();
     let interrupt;
-    const generalAbort = new AbortController();
     const interruption = new Promise((_, reject) => {
       interrupt = error => {
         stopped = true;
-        generalAbort.abort(error);
+        abort.abort(error);
         reject(error);
       };
     });
     const isCurrent = () => request === requestNumber && !stopped;
-    const deadline = setTimeout(() => interrupt(new DOMException('识别超时', 'TimeoutError')), 75_000);
+    let stageText = '正在加载识别引擎…';
+    let stagePercent = null;
+    let rendered = '';
+    const startedAt = performance.now();
+    function renderStatus() {
+      if (!isCurrent()) return;
+      const percent = stagePercent == null ? '' : ' ' + Math.floor(stagePercent / 10) * 10 + '%';
+      // Coarse steps keep the live region from announcing a change every second.
+      const seconds = Math.floor((performance.now() - startedAt) / 5000) * 5;
+      const hint = stagePercent == null && seconds >= 5 ? '（已用 ' + seconds + ' 秒）' : '';
+      const size = !hasEmbeddedOcr && stagePercent == null && seconds >= 10 && /加载|下载/.test(stageText)
+        ? '，首次约 13 MB'
+        : '';
+      const text = stageText + percent + hint + size;
+      showProgress(stagePercent);
+      if (text === rendered) return;
+      rendered = text;
+      imageStatus.textContent = text;
+    }
+    const ticker = setInterval(renderStatus, 1000);
     cancelRecognition = () => interrupt(new DOMException('取消识别', 'AbortError'));
     clearReview();
     pickImage.disabled = true;
     if (cancelButton) cancelButton.hidden = false;
-    imageStatus.textContent = '正在加载识别引擎…';
-    async function recognize() {
-      if (window.HorizonGeneralOcr) {
-        try {
-          const text = await window.HorizonGeneralOcr.recognize(image, generalAbort.signal, () => {
-            if (isCurrent()) imageStatus.textContent = '正在检测并识别文字…';
-          });
-          if (cleanRecognizedText(text)) return text;
-        } catch {
-          // Browsers without the general OCR runtime can still use the lighter engine.
-        }
-      }
-      if (!isCurrent()) return;
-      const engine = await getEngine();
-      if (!isCurrent()) return;
-      const prepared = await prepareDarkRoster(image).catch(() => null);
-      if (!isCurrent()) return;
-      imageStatus.textContent = '正在加载识别模型…';
-      // On mixed screenshots, read UI text before filtering to avoid forcing it into Latin characters.
-      const languages = prepared ? 'eng' : ['chi_sim', 'eng'];
-      const initialization = engine.createWorker(languages, engine.OEM.LSTM_ONLY, {
-        workerPath: new URL('worker.min.js', vendor).href,
-        corePath: vendor.href,
-        langPath: new URL('models', vendor).href,
-        workerBlobURL: false,
-        cacheMethod: 'none',
-        errorHandler: message => interrupt(new Error(String(message))),
-        logger: message => {
-          if (isCurrent() && message.status === 'recognizing text') {
-            imageStatus.textContent = '正在识别… ' + Math.round(message.progress * 100) + '%';
-          }
-        }
-      }, prepared ? {load_system_dawg: false, load_freq_dawg: false} : undefined);
-      const initialized = await initialization;
-      if (!isCurrent()) {
-        terminateWorker(initialized);
-        return;
-      }
-      worker = initialized;
-      const workerFailed = () => interrupt(new Error('识别进程已停止'));
-      worker.worker?.addEventListener('error', workerFailed, {once: true});
-      worker.worker?.addEventListener('messageerror', workerFailed, {once: true});
-      imageStatus.textContent = '正在识别文字…';
-      if (!prepared) return (await worker.recognize(image)).data.text;
-
-      await worker.setParameters({
-        tessedit_pageseg_mode: engine.PSM.SINGLE_BLOCK,
-        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 '
-      });
-      if (!isCurrent()) return;
-      const enhanced = await worker.recognize(prepared);
-      if (!isCurrent() || cleanRecognizedText(enhanced.data.text)) return enhanced.data.text;
-
-      await worker.reinitialize(['chi_sim', 'eng'], engine.OEM.LSTM_ONLY, {
-        load_system_dawg: true, load_freq_dawg: true
-      });
-      if (!isCurrent()) return;
-      await worker.setParameters({tessedit_char_whitelist: ''});
-      if (isCurrent()) return (await worker.recognize(image)).data.text;
-    }
+    renderStatus();
 
     try {
-      const result = await Promise.race([recognize(), interruption]);
+      const result = await Promise.race([window.HorizonGeneralOcr.recognize(image, abort.signal, {
+        onProgress: update => {
+          if (!isCurrent() || !update) return;
+          stageText = (update.label || '正在加载识别引擎') + '…';
+          stagePercent = typeof update.percent === 'number' ? update.percent : null;
+          renderStatus();
+        },
+        onRecognizing: () => {
+          if (!isCurrent()) return;
+          stageText = '正在检测并识别文字…';
+          stagePercent = null;
+          renderStatus();
+        }
+      }), interruption]);
       if (!isCurrent() || typeof result !== 'string') return;
       const text = cleanRecognizedText(result);
       if (!text) {
@@ -231,13 +129,17 @@
     } catch (error) {
       if (request === requestNumber) {
         if (error?.name === 'AbortError') imageStatus.textContent = '已取消识别，可以重新选择图片。';
-        else if (error?.name === 'TimeoutError') imageStatus.textContent = '识别超时。请裁出昵称区域后重试，也可以手动输入名单。';
-        else imageStatus.textContent = '图片识别失败。请换一张清晰的 PNG、JPG 或 WebP 图片重试。';
+        else if (error?.name === 'TimeoutError') imageStatus.textContent = hasEmbeddedOcr
+          ? '识别超时。请重试，或手动输入名单。'
+          : '识别超时。首次识别需要下载约 13 MB 识别引擎，网络较慢时请保持页面打开后重试；也可以手动输入名单。';
+        else imageStatus.textContent = hasEmbeddedOcr
+          ? '图片识别失败。请换一张清晰的 PNG、JPG 或 WebP 图片重试。'
+          : '图片识别失败。请检查网络后重试，或换一张清晰的 PNG、JPG 或 WebP 图片。';
       }
     } finally {
-      clearTimeout(deadline);
       stopped = true;
-      terminateWorker(worker);
+      clearInterval(ticker);
+      hideProgress();
       if (request === requestNumber) {
         cancelRecognition = undefined;
         pickImage.disabled = false;
@@ -299,6 +201,7 @@
     imageInput.value = '';
     pickImage.disabled = false;
     imageStatus.textContent = '';
+    hideProgress();
     clearReview();
   }
   window.addEventListener('pagehide', resetImageState);

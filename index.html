@@ -22,7 +22,7 @@
       if (event.persisted && !location.hash) window.scrollTo({top: 0, behavior: 'instant'});
     });
   </script>
-  <link rel="stylesheet" href="./race.css?v=3">
+  <link rel="stylesheet" href="./race.css?v=4">
 </head>
 <body id="top">
   <a class="skip" href="#draw">跳到随机分组</a>
@@ -64,17 +64,18 @@
               <h2 id="roster-title">参赛名单</h2>
               <span class="count" id="count">0 人</span>
             </div>
-            <p class="help" id="name-help">手动输入、粘贴或识别图片，每行一位玩家。奇数人数时随机抽出一名 S1 自由人。</p>
+            <p class="help" id="name-help">手动输入、粘贴或识别图片（首次识别需下载约 13 MB 引擎），每行一位玩家。奇数人数时随机抽出一名 S1 自由人。</p>
             <textarea id="names" rows="5" autocomplete="off" spellcheck="false" placeholder="输入昵称，或直接粘贴文字和截图" aria-labelledby="roster-title" aria-describedby="name-help error"></textarea>
             <div class="image-tools">
               <button id="pick-image" class="button" type="button" aria-controls="ocr-review">选择图片</button>
               <button id="cancel-recognition" class="button" type="button" hidden>取消识别</button>
               <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
               <p id="image-status" role="status"></p>
+              <progress id="ocr-progress" class="ocr-progress" max="100" value="0" hidden aria-hidden="true"></progress>
             </div>
             <div id="ocr-review" class="ocr-review" hidden>
               <label for="ocr-text">识别出的文字</label>
-              <p id="ocr-help" class="help">识别保留英文字母、数字和昵称内的空格。请对照截图核对，每行一位玩家。</p>
+              <p id="ocr-help" class="help">高精度识别保留英文字母、数字和昵称内的空格。请对照截图核对，每行一位玩家。</p>
               <textarea id="ocr-text" rows="3" autocomplete="off" spellcheck="false" aria-describedby="ocr-help"></textarea>
               <div class="ocr-actions">
                 <button id="import-names" class="button" type="button">追加到名单</button>
@@ -355,7 +356,16 @@
       resetResult();
     });
   </script>
-  <script src="./general-ocr.js" defer></script>
-  <script src="./image-ocr.js?v=5" defer></script>
+  <script src="./general-ocr.js?v=4" defer></script>
+  <script src="./image-ocr.js?v=10" defer></script>
+  <script>
+    // 识别引擎（/ocr/ 下的 13 MB）交给 Service Worker 做 cache-first，
+    // 第二次打开时不再受 max-age=600 影响，也不用重新下载。
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

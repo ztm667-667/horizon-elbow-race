@@ -128,6 +128,14 @@ textarea[aria-invalid="true"] { border-color: #ffac99; }
 .image-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .65rem; }
 .image-tools p { color: var(--muted); font-size: .91rem; }
 .image-tools p:empty { display: none; }
+.ocr-progress {
+  flex: 1 0 100%; width: 100%; height: .42rem; margin-top: .15rem;
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px;
+  background: #2b333b; overflow: hidden;
+}
+.ocr-progress::-webkit-progress-bar { background: #2b333b; border-radius: 999px; }
+.ocr-progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; transition: width .2s linear; }
+.ocr-progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .ocr-review { margin-top: .85rem; border-left: 3px solid var(--focus); padding-left: .75rem; }
 .ocr-review label { font-weight: 800; }
 .ocr-review textarea { min-height: 5rem; }
