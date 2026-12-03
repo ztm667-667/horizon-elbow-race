@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#121619">
   <meta name="description" content="手动输入或从图片识别参赛名单，随机匹配队友和 A／B 级角色，奇数人数时另抽 S1 自由人。">
   <meta property="og:title" content="地平线肘击赛 · 随机分组">
-  <meta property="og:description" content="随机匹配队友和 A／B 级角色，查看比赛规则与禁用车辆。">
+  <meta property="og:description" content="随机匹配队友和 A／B 级角色，查看玩法规则。">
   <title>地平线肘击赛 · 随机分组</title>
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -22,7 +22,7 @@
       if (event.persisted && !location.hash) window.scrollTo({top: 0, behavior: 'instant'});
     });
   </script>
-  <link rel="stylesheet" href="./race.css?v=4">
+  <link rel="stylesheet" href="./race.css?v=5">
 </head>
 <body id="top">
   <a class="skip" href="#draw">跳到随机分组</a>
@@ -31,8 +31,7 @@
       <span class="brand"><span class="flag" aria-hidden="true"></span>地平线肘击赛</span>
       <nav aria-label="页面导航">
         <a href="#draw">随机分组</a>
-        <a href="#rules">比赛规则</a>
-        <a href="#vehicles">车辆限制</a>
+        <a href="#rules">玩法规则</a>
       </nav>
     </div>
   </header>
@@ -106,12 +105,13 @@
 
     <section class="details" id="rules" aria-labelledby="rules-title">
       <div class="wrap">
-        <h2 id="rules-title">比赛规则</h2>
+        <h2 id="rules-title">玩法规则</h2>
         <div class="finish-rule">
           <span class="flag" aria-hidden="true"></span>
           <div>
             <strong>最先冲线的 B 级车为本组赢得比赛。</strong>
             <p>最终排名只看 B 级车的名次，A 级车成绩不计入胜负。</p>
+            <p>详细规则请查看<a href="https://docs.qq.com/sheet/DTkd0VUdzQkJVWmNY" target="_blank" rel="noopener">腾讯文档</a>。</p>
           </div>
         </div>
         <div class="rule-grid">
@@ -152,37 +152,6 @@
             <li>优先避开同一浏览器 12 小时内的旧配对。若本轮无法完全避开，重逢的两人按上一次的 A／B 角色互换。</li>
           </ul>
         </article>
-      </div>
-    </section>
-
-    <section class="details" id="vehicles" aria-labelledby="vehicles-title">
-      <div class="wrap">
-        <h2 id="vehicles-title">车辆限制</h2>
-        <div class="vehicle-grid">
-          <article class="rule-card" data-grade="a">
-            <h3><span class="role">A 级</span> 禁用车辆</h3>
-            <ul>
-              <li>1990 年后皮卡 &amp; 4x4</li>
-              <li>Dodge Daytona HEMI</li>
-              <li>Ford GT 2005</li>
-              <li>Ford F450 FE</li>
-            </ul>
-          </article>
-          <article class="rule-card" data-grade="b">
-            <h3><span class="role role-b">B 级</span> 禁用车辆</h3>
-            <ul>
-              <li>PEEL P50</li>
-              <li>宝马 Isetta（宝马蛋）</li>
-              <li>Ginetta G40</li>
-              <li>Honda Beat</li>
-              <li>Dodge Daytona HEMI</li>
-              <li>Nissan 240SX</li>
-              <li>Ford F450 FE</li>
-              <li>Shelby Cobra Daytona Coupe</li>
-            </ul>
-            <p class="power">B 级动力限制：738 kW 以下（738 kW＝1003 PS＝989 hp）</p>
-          </article>
-        </div>
       </div>
     </section>
   </main>

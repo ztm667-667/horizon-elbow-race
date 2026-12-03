@@ -84,7 +84,7 @@ nav a:hover { color: var(--white); text-decoration-color: var(--accent); }
 }
 
 .draw-section { padding-block: clamp(1.35rem, 3vw, 2.65rem); scroll-margin-top: .75rem; }
-.draw-grid, .rule-grid, .vehicle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.draw-grid, .rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .draw-grid { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .draw-panel { position: relative; min-width: 0; padding: clamp(1.05rem, 3vw, 2.22rem); }
 .draw-panel::before {
@@ -180,7 +180,7 @@ textarea[aria-invalid="true"] { border-color: #ffac99; }
 .finish-rule strong { display: block; font-size: 1.15rem; }
 .finish-rule p { margin-top: .2rem; color: #d4dadd; }
 .finish-rule .flag { color: var(--grade-b); width: 1.7rem; }
-.rule-grid, .vehicle-grid, .general-rules { gap: 1rem; }
+.rule-grid, .general-rules { gap: 1rem; }
 .rule-card {
   position: relative; min-width: 0; padding: 1.06rem 1.2rem 1.15rem; overflow: hidden;
   background: var(--panel-dark); border: 1px solid var(--line); border-radius: var(--radius);
@@ -201,10 +201,6 @@ textarea[aria-invalid="true"] { border-color: #ffac99; }
 .rule-card li::marker { color: var(--grade, var(--muted)); }
 .general-rules { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 1rem; }
 .draw-rules { margin-top: 1rem; }
-.power {
-  margin-top: .95rem; padding: .55rem .7rem; border-left: 3px solid var(--grade-b);
-  background: #3b2b22; color: #ffd9b6; font-weight: 800;
-}
 
 footer { background: #1a2025; border-top: 1px solid var(--line); padding-block: .95rem; }
 footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .93rem; }
@@ -226,7 +222,7 @@ footer a:hover { color: var(--white); }
   .hero h1 { font-size: clamp(1.95rem, 7.6vw, 2.8rem); }
   .race-guide { margin-top: .58rem; }
   #names { height: 7.4rem; min-height: 6rem; }
-  .draw-grid, .rule-grid, .general-rules, .vehicle-grid { grid-template-columns: minmax(0, 1fr); }
+  .draw-grid, .rule-grid, .general-rules { grid-template-columns: minmax(0, 1fr); }
   .draw-panel + .draw-panel { border-left: 0; border-top: 1px solid var(--line); }
   .empty { min-height: 9rem; }
 }
