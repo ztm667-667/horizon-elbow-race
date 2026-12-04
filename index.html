@@ -5,11 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
-  <meta name="theme-color" content="#121619">
+  <meta name="theme-color" content="#eff5fb">
   <meta name="description" content="手动输入或从图片识别参赛名单，随机匹配队友和 A／B 级角色，奇数人数时另抽 S1 自由人。">
   <meta property="og:title" content="地平线肘击赛 · 随机分组">
   <meta property="og:description" content="随机匹配队友和 A／B 级角色，查看玩法规则。">
   <title>地平线肘击赛 · 随机分组</title>
+  <script>
+    (() => {
+      const key = 'horizon-elbow-theme';
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      let choice;
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === 'light' || saved === 'dark') choice = saved;
+      } catch {}
+
+      function applyTheme() {
+        const theme = choice ?? (systemTheme.matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        themeColor.content = theme === 'dark' ? '#111825' : '#eff5fb';
+        const control = document.getElementById('theme-switch');
+        if (control) control.checked = theme === 'dark';
+      }
+
+      applyTheme();
+      systemTheme.addEventListener('change', applyTheme);
+      document.addEventListener('DOMContentLoaded', () => {
+        const control = document.getElementById('theme-switch');
+        applyTheme();
+        control.addEventListener('change', () => {
+          choice = control.checked ? 'dark' : 'light';
+          try { localStorage.setItem(key, choice); } catch {}
+          applyTheme();
+        });
+      });
+    })();
+  </script>
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     // Older navigation links may already have left a section in the shared URL.
@@ -22,26 +54,28 @@
       if (event.persisted && !location.hash) window.scrollTo({top: 0, behavior: 'instant'});
     });
   </script>
-  <link rel="stylesheet" href="./race.css?v=5">
+  <link rel="stylesheet" href="./race.css?v=10">
 </head>
 <body id="top">
   <a class="skip" href="#draw">跳到随机分组</a>
   <header>
     <div class="wrap topbar">
-      <span class="brand"><span class="flag" aria-hidden="true"></span>地平线肘击赛</span>
-      <nav aria-label="页面导航">
-        <a href="#draw">随机分组</a>
-        <a href="#rules">玩法规则</a>
-      </nav>
+      <span class="brand"><span class="flag" aria-hidden="true"></span><span class="brand-name">地平线肘击赛</span></span>
+      <div class="header-controls">
+        <nav aria-label="页面导航">
+          <a href="#draw">随机分组</a>
+          <a href="#rules">玩法规则</a>
+        </nav>
+        <label class="theme-control" title="切换浅色与深色">
+          <input id="theme-switch" type="checkbox" role="switch" aria-label="深色模式">
+          <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+        </label>
+      </div>
     </div>
   </header>
   <main>
-    <section class="hero" aria-labelledby="title" data-enter>
-      <picture class="hero-media" aria-hidden="true" data-visual>
-        <source media="(max-width: 46rem)" srcset="./assets/race-hero-mobile.webp">
-        <img src="./assets/race-hero.webp" width="1536" height="1024" alt="" fetchpriority="high" data-source="illustration" data-subject="两台赛车驶过弯道">
-      </picture>
-      <div class="wrap hero-body">
+    <section class="wrap hero" aria-labelledby="title" data-enter>
+      <div class="hero-body">
         <div class="hero-copy">
           <h1 id="title">地平线<span>肘击赛</span></h1>
           <p>两人一队。A 级护卫，B 级冲线。</p>
@@ -51,6 +85,16 @@
             <span class="guide-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
+      </div>
+      <div class="hero-brand">
+        <svg class="hero-wordmark" viewBox="0 0 2077 262" role="img" aria-labelledby="skytrace-title">
+          <title id="skytrace-title">SKYTRACE</title>
+          <path d="M265,255 385,5 463,5 417,94 416,101 419,101 558,4 657,4 682,88 690,84 783,5 1063,4 1028,68 958,69 857,258 770,258 770,255 808,187 855,96 866,83 883,71 883,68 804,68 799,72 700,154 646,258 565,257 622,149 622,142 596,49 591,49 585,53 464,138 465,144 473,154 536,258 449,258 395,165 391,166 346,258 265,258Z"/>
+          <path d="M943,256 1008,134 1029,112 1047,104 1060,102 1199,102 1216,75 1218,68 1056,68 1090,5 1290,5 1309,13 1320,26 1323,38 1320,54 1261,148 1241,161 1226,165 1167,165 1169,171 1218,240 1224,238 1259,199 1446,5 1531,5 1514,258 1438,258 1440,219 1345,218 1394,163 1444,163 1449,88 1446,88 1430,107 1371,167 1288,258 1135,258 1077,171 1073,171 1071,174 1027,258 944,258Z"/>
+          <path d="M4,256 42,194 178,194 186,188 201,163 201,160 81,160 65,154 56,144 53,136 53,121 57,109 96,41 117,20 131,12 154,5 359,5 323,68 172,68 166,72 150,98 150,102 270,102 283,106 293,116 296,130 292,146 256,217 235,239 213,251 180,258 5,258Z"/>
+          <path d="M1529,204 1536,183 1597,53 1608,37 1631,17 1645,10 1665,5 1835,5 1800,68 1673,68 1614,195 1740,195 1707,258 1569,258 1556,256 1542,249 1534,240 1529,227Z"/>
+          <path d="M1735,255 1746,236 1841,40 1850,27 1862,16 1877,8 1890,5 2073,5 2038,65 1914,66 1897,103 2026,103 1992,162 1868,162 1853,191 1853,195 2016,195 1976,258 1743,258 1735,257Z"/>
+        </svg>
       </div>
       <div class="finish-line" aria-hidden="true"></div>
     </section>
@@ -83,7 +127,7 @@
             </div>
             <p class="error" id="error" role="alert" hidden></p>
             <button id="draw-button" type="submit" class="button primary">随机分组</button>
-            <p class="privacy">图片和名单在本机处理。浏览器仅保留最近 12 小时的配对与 A／B 角色，不上传。</p>
+            <p class="privacy">图片和名单在本机处理，不上传。浏览器保留最近 12 小时的配对与 A／B 角色。</p>
           </form>
         </div>
         <div class="draw-panel">
