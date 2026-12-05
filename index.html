@@ -54,16 +54,19 @@
       if (event.persisted && !location.hash) window.scrollTo({top: 0, behavior: 'instant'});
     });
   </script>
-  <link rel="stylesheet" href="./race.css?v=10">
+  <link rel="stylesheet" href="./race.css?v=13">
 </head>
 <body id="top">
   <a class="skip" href="#draw">跳到随机分组</a>
   <header>
     <div class="wrap topbar">
-      <span class="brand"><span class="flag" aria-hidden="true"></span><span class="brand-name">地平线肘击赛</span></span>
+      <a class="brand" href="#top" aria-label="地平线肘击赛，返回页首">
+        <span class="brand-accent" aria-hidden="true"></span>
+        <span>地平线肘击赛</span>
+      </a>
       <div class="header-controls">
         <nav aria-label="页面导航">
-          <a href="#draw">随机分组</a>
+          <a href="#draw" aria-current="location">随机分组</a>
           <a href="#rules">玩法规则</a>
         </nav>
         <label class="theme-control" title="切换浅色与深色">
@@ -89,14 +92,15 @@
       <div class="hero-brand">
         <svg class="hero-wordmark" viewBox="0 0 2077 262" role="img" aria-labelledby="skytrace-title">
           <title id="skytrace-title">SKYTRACE</title>
-          <path d="M265,255 385,5 463,5 417,94 416,101 419,101 558,4 657,4 682,88 690,84 783,5 1063,4 1028,68 958,69 857,258 770,258 770,255 808,187 855,96 866,83 883,71 883,68 804,68 799,72 700,154 646,258 565,257 622,149 622,142 596,49 591,49 585,53 464,138 465,144 473,154 536,258 449,258 395,165 391,166 346,258 265,258Z"/>
-          <path d="M943,256 1008,134 1029,112 1047,104 1060,102 1199,102 1216,75 1218,68 1056,68 1090,5 1290,5 1309,13 1320,26 1323,38 1320,54 1261,148 1241,161 1226,165 1167,165 1169,171 1218,240 1224,238 1259,199 1446,5 1531,5 1514,258 1438,258 1440,219 1345,218 1394,163 1444,163 1449,88 1446,88 1430,107 1371,167 1288,258 1135,258 1077,171 1073,171 1071,174 1027,258 944,258Z"/>
-          <path d="M4,256 42,194 178,194 186,188 201,163 201,160 81,160 65,154 56,144 53,136 53,121 57,109 96,41 117,20 131,12 154,5 359,5 323,68 172,68 166,72 150,98 150,102 270,102 283,106 293,116 296,130 292,146 256,217 235,239 213,251 180,258 5,258Z"/>
-          <path d="M1529,204 1536,183 1597,53 1608,37 1631,17 1645,10 1665,5 1835,5 1800,68 1673,68 1614,195 1740,195 1707,258 1569,258 1556,256 1542,249 1534,240 1529,227Z"/>
-          <path d="M1735,255 1746,236 1841,40 1850,27 1862,16 1877,8 1890,5 2073,5 2038,65 1914,66 1897,103 2026,103 1992,162 1868,162 1853,191 1853,195 2016,195 1976,258 1743,258 1735,257Z"/>
+          <g id="skytrace-shape">
+            <path d="M265,255 385,5 463,5 417,94 416,101 419,101 558,4 657,4 682,88 690,84 783,5 1063,4 1028,68 958,69 857,258 770,258 770,255 808,187 855,96 866,83 883,71 883,68 804,68 799,72 700,154 646,258 565,257 622,149 622,142 596,49 591,49 585,53 464,138 465,144 473,154 536,258 449,258 395,165 391,166 346,258 265,258Z"/>
+            <path d="M943,256 1008,134 1029,112 1047,104 1060,102 1199,102 1216,75 1218,68 1056,68 1090,5 1290,5 1309,13 1320,26 1323,38 1320,54 1261,148 1241,161 1226,165 1167,165 1169,171 1218,240 1224,238 1259,199 1446,5 1531,5 1514,258 1438,258 1440,219 1345,218 1394,163 1444,163 1449,88 1446,88 1430,107 1371,167 1288,258 1135,258 1077,171 1073,171 1071,174 1027,258 944,258Z"/>
+            <path d="M4,256 42,194 178,194 186,188 201,163 201,160 81,160 65,154 56,144 53,136 53,121 57,109 96,41 117,20 131,12 154,5 359,5 323,68 172,68 166,72 150,98 150,102 270,102 283,106 293,116 296,130 292,146 256,217 235,239 213,251 180,258 5,258Z"/>
+            <path d="M1529,204 1536,183 1597,53 1608,37 1631,17 1645,10 1665,5 1835,5 1800,68 1673,68 1614,195 1740,195 1707,258 1569,258 1556,256 1542,249 1534,240 1529,227Z"/>
+            <path d="M1735,255 1746,236 1841,40 1850,27 1862,16 1877,8 1890,5 2073,5 2038,65 1914,66 1897,103 2026,103 1992,162 1868,162 1853,191 1853,195 2016,195 1976,258 1743,258 1735,257Z"/>
+          </g>
         </svg>
       </div>
-      <div class="finish-line" aria-hidden="true"></div>
     </section>
 
     <section id="draw" class="wrap draw-section" aria-label="随机分组">
@@ -107,12 +111,13 @@
               <h2 id="roster-title">参赛名单</h2>
               <span class="count" id="count">0 人</span>
             </div>
-            <p class="help" id="name-help">手动输入、粘贴或识别图片（首次识别需下载约 13 MB 引擎），每行一位玩家。奇数人数时随机抽出一名 S1 自由人。</p>
-            <textarea id="names" rows="5" autocomplete="off" spellcheck="false" placeholder="输入昵称，或直接粘贴文字和截图" aria-labelledby="roster-title" aria-describedby="name-help error"></textarea>
+            <p class="help" id="name-help">每行一位玩家，支持粘贴截图。</p>
+            <textarea id="names" rows="5" autocomplete="off" spellcheck="false" placeholder="输入或粘贴玩家昵称" aria-labelledby="roster-title" aria-describedby="name-help error"></textarea>
             <div class="image-tools">
-              <button id="pick-image" class="button" type="button" aria-controls="ocr-review">选择图片</button>
+              <button id="pick-image" class="button" type="button" aria-controls="ocr-review" aria-describedby="ocr-download-note">选择图片</button>
               <button id="cancel-recognition" class="button" type="button" hidden>取消识别</button>
               <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+              <p id="ocr-download-note" class="image-download-note">首次识图约需下载 13 MB</p>
               <p id="image-status" role="status"></p>
               <progress id="ocr-progress" class="ocr-progress" max="100" value="0" hidden aria-hidden="true"></progress>
             </div>
@@ -133,7 +138,7 @@
         <div class="draw-panel">
           <div class="result-top">
             <h2 id="result-title" tabindex="-1">分组结果</h2>
-            <button id="copy" class="button" type="button" hidden>复制结果</button>
+            <button id="copy" class="button" type="button" hidden>复制分组图</button>
           </div>
           <p id="draw-status" class="draw-status" role="status"></p>
           <p id="copy-feedback" class="copy-feedback" role="status"></p>
@@ -202,7 +207,37 @@
   <footer><div class="wrap"><span>地平线肘击赛</span><a href="#top">返回顶部</a></div></footer>
 
   <script src="./race-draw.js?v=2"></script>
+  <script src="./result-image.js?v=1"></script>
   <script>
+    const pageHeader = document.querySelector('header');
+    const drawLink = pageHeader.querySelector('nav a[href="#draw"]');
+    const rulesLink = pageHeader.querySelector('nav a[href="#rules"]');
+    const rulesSection = document.getElementById('rules');
+    let headerHeight = 0;
+    let currentLink = drawLink;
+
+    function updateCurrentSection() {
+      const page = document.documentElement;
+      const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 1;
+      const rulesVisible = rulesSection.getBoundingClientRect().top <= headerHeight + 16;
+      const nextLink = rulesVisible || atBottom ? rulesLink : drawLink;
+      if (nextLink === currentLink) return;
+      currentLink.removeAttribute('aria-current');
+      nextLink.setAttribute('aria-current', 'location');
+      currentLink = nextLink;
+    }
+
+    function updateHeaderSize() {
+      headerHeight = pageHeader.getBoundingClientRect().height;
+      document.documentElement.style.setProperty('--sticky-header-height', headerHeight + 'px');
+      updateCurrentSection();
+    }
+
+    updateHeaderSize();
+    new ResizeObserver(updateHeaderSize).observe(pageHeader);
+    window.addEventListener('scroll', updateCurrentSection, {passive: true});
+    window.addEventListener('resize', updateCurrentSection);
+
     for (const link of document.querySelectorAll('a[href^="#"]')) {
       const section = document.getElementById(link.hash.slice(1));
       if (!section) continue;
@@ -227,7 +262,8 @@
     const copyButton = document.querySelector('#copy');
     const copyFeedback = document.querySelector('#copy-feedback');
     const freeAgentRule = '只能肘击当前第一名的 B 级车';
-    let resultText = '';
+    let currentDraw;
+    let resultDownloadUrl;
 
     function readNames() {
       return namesField.value.split(/\r\n|[\n\r]/).map(RaceDraw.cleanName).filter(Boolean);
@@ -246,14 +282,22 @@
       return row;
     }
 
+    function clearImageFeedback() {
+      copyFeedback.replaceChildren();
+      if (resultDownloadUrl) URL.revokeObjectURL(resultDownloadUrl);
+      resultDownloadUrl = undefined;
+    }
+
     function resetResult() {
       groups.replaceChildren();
       freeAgent.replaceChildren();
       groups.hidden = freeAgent.hidden = copyButton.hidden = true;
       empty.hidden = false;
-      status.textContent = copyFeedback.textContent = '';
+      status.textContent = '';
+      clearImageFeedback();
+      copyButton.disabled = false;
       drawButton.textContent = '随机分组';
-      resultText = '';
+      currentDraw = undefined;
     }
 
     function clearError() {
@@ -272,7 +316,7 @@
 
     namesField.addEventListener('input', () => {
       clearError();
-      if (resultText) resetResult();
+      if (currentDraw) resetResult();
       count.textContent = readNames().length + ' 人';
     });
 
@@ -303,7 +347,6 @@
       const {pairs, solo, persisted} = draw;
       const groupCount = pairs.length;
       const cards = document.createDocumentFragment();
-      const lines = ['地平线肘击赛 · 本轮分组'];
       for (let i = 0; i < groupCount; i++) {
         const {a, b, repeated} = pairs[i];
         const title = '第 ' + (i + 1) + ' 组';
@@ -313,7 +356,6 @@
         card.append(element('h3', '', title), slots);
         if (repeated) card.append(element('p', 'free-note', '12 小时内曾同组，A／B 已互换。'));
         cards.append(card);
-        lines.push(title + '｜A 级 ' + a + '｜B 级 ' + b + (repeated ? '（角色已互换）' : ''));
       }
       groups.append(cards);
       groups.hidden = false;
@@ -322,9 +364,8 @@
         card.append(driver('S1 自由人', 'role-s', solo), element('p', 'free-note', freeAgentRule + '。'));
         freeAgent.append(card);
         freeAgent.hidden = false;
-        lines.push('S1 自由人｜' + solo + '（' + freeAgentRule + '）');
       }
-      resultText = lines.join('\n');
+      currentDraw = draw;
       status.textContent = '已抽出 ' + groupCount + ' 组' + (solo === null ? '。' : '，另有 1 名 S1 自由人。');
       if (!persisted) status.textContent += ' 浏览器无法保存历史，关闭或刷新此页后无法检查旧配对。';
       empty.hidden = true;
@@ -333,32 +374,38 @@
     });
 
     copyButton.addEventListener('click', async () => {
-      const currentText = resultText;
+      if (!currentDraw || copyButton.disabled) return;
+      const requestedDraw = currentDraw;
+      clearImageFeedback();
+      copyButton.disabled = true;
       try {
-        await navigator.clipboard.writeText(currentText);
-      } catch {
-        const clipboard = element('textarea', 'clipboard');
-        clipboard.setAttribute('aria-label', '本轮分组');
-        clipboard.readOnly = true;
-        clipboard.value = currentText;
-        document.body.append(clipboard);
-        clipboard.select();
-        clipboard.setSelectionRange(0, clipboard.value.length);
+        const image = window.createRaceResultImage([...groups.children, ...freeAgent.children]);
         let copied = false;
-        try {
-          copied = document.execCommand('copy');
-        } catch {
-          // The results remain on screen for manual selection.
-        } finally {
-          clipboard.remove();
-          if (!copyButton.hidden) copyButton.focus();
+        if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+          try {
+            // Pass the image promise so the clipboard write starts during the click.
+            await navigator.clipboard.write([new ClipboardItem({'image/png': image})]);
+            copied = true;
+          } catch {
+            // A browser may deny clipboard access even when the API is available.
+          }
         }
-        if (!copied) {
-          copyFeedback.textContent = '浏览器未允许复制，请手动选中结果复制。';
-          return;
+        const png = await image;
+        if (requestedDraw !== currentDraw) return;
+        if (copied) {
+          copyFeedback.textContent = '已复制分组图片，可直接粘贴。';
+        } else {
+          resultDownloadUrl = URL.createObjectURL(png);
+          const download = element('a', '', '下载 PNG');
+          download.href = resultDownloadUrl;
+          download.download = 'SKYTRACE-分组结果.png';
+          copyFeedback.append('当前浏览器无法复制图片。', download);
         }
+      } catch {
+        if (requestedDraw === currentDraw) copyFeedback.textContent = '生成分组图片失败，请重试。';
+      } finally {
+        if (requestedDraw === currentDraw) copyButton.disabled = false;
       }
-      if (currentText === resultText) copyFeedback.textContent = '已复制本轮分组。';
     });
 
     // A back/forward cache restore should not retain a previous race draw.
