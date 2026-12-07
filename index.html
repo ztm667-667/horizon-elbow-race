@@ -54,7 +54,7 @@
       if (event.persisted && !location.hash) window.scrollTo({top: 0, behavior: 'instant'});
     });
   </script>
-  <link rel="stylesheet" href="./race.css?v=13">
+  <link rel="stylesheet" href="./race.css?v=14">
 </head>
 <body id="top">
   <a class="skip" href="#draw">跳到随机分组</a>
@@ -159,38 +159,41 @@
           <span class="flag" aria-hidden="true"></span>
           <div>
             <strong>最先冲线的 B 级车为本组赢得比赛。</strong>
-            <p>最终排名只看 B 级车的名次，A 级车成绩不计入胜负。</p>
-            <p>详细规则请查看<a href="https://docs.qq.com/sheet/DTkd0VUdzQkJVWmNY" target="_blank" rel="noopener">腾讯文档</a>。</p>
+            <p>每组两人，分别驾驶 A 级护卫车和 B 级冲线车。小组名次按 B 车的冲线顺序确定，A 车和 S1 自由人的名次不计入小组成绩。</p>
+            <p>详细赛事规则、车辆限制和推荐车型请查看 <a href="https://docs.qq.com/sheet/DTkd0VUdzQkJVWmNY" target="_blank" rel="noopener">腾讯文档</a>。</p>
           </div>
         </div>
         <div class="rule-grid">
           <article class="rule-card" data-grade="a">
             <h3><span class="role">A 级</span> 护卫车</h3>
             <ul>
-              <li>保护己方 B 级车，为它创造领先机会。</li>
-              <li>可以拦截其他组 B 级车，并与其他组 A 级车对抗。</li>
-              <li>可以主动撞击、卡位、防守和干扰。</li>
+              <li>首要任务是帮己方 B 车争取更好的名次。可以护航、卡位、拦截对方 B 车，也可以与对方 A 车对抗。</li>
+              <li>己方 B 车领跑时，优先护航，帮队友守住名次。</li>
             </ul>
+            <p class="timing-rule"><strong>己方 B 车落后领跑 B 车 10 秒或以上时</strong>，后方 A 车应优先脱离缠斗，向前压制领跑 B 车，为队友争取追赶和超车机会。</p>
           </article>
           <article class="rule-card" data-grade="b">
             <h3><span class="role role-b">B 级</span> 冲线车</h3>
             <ul>
-              <li>尽可能保持速度，避开其他组的拦截。</li>
-              <li>配合己方 A 级车，争取最先冲过终点。</li>
+              <li>尽量保持速度，避开其他组的拦截。</li>
+              <li>配合己方 A 车，抓住机会超车，争取更早冲线。</li>
             </ul>
+            <p class="timing-rule"><strong>落后领跑 B 车 10 秒或以上时</strong>，优先保持车速、避开缠斗。己方 A 车上前压制领跑车时，继续追赶，抓住机会超车。</p>
           </article>
         </div>
         <div class="general-rules">
           <article class="rule-card" data-grade="s">
             <h3><span class="role role-s">S1</span> 自由人</h3>
-            <p>参赛人数为奇数时，随机抽出一人担任自由人，驾驶 S1 级车。自由人只能肘击当前排名第一的 B 级车。</p>
+            <p>参赛人数为奇数时，从符合条件的玩家中随机抽出一名自由人，驾驶 S1 级车。</p>
+            <p>S1 <strong>只能肘击当前第一名的 B 车</strong>。领跑者换人后，干扰目标随之切换。</p>
+            <p class="timing-rule"><strong>尽量将时间差控制在 15 秒以内</strong>。S1 通过压低领跑 B 车速度，缩小第一名与最后一名 B 车之间的时间差，让后方车手有机会追赶。</p>
           </article>
           <article class="rule-card">
             <h3>赛场通用规则</h3>
             <ol>
-              <li>允许鱼雷、撞击、卡位和防守。</li>
+              <li>允许鱼雷、撞击、卡位和防守，具体目标按各角色的职责执行。</li>
               <li>禁止利用 BUG 或恶意卡加载点。</li>
-              <li>默认遵守游戏机制。</li>
+              <li>其余情况默认遵守游戏机制。</li>
             </ol>
           </article>
         </div>

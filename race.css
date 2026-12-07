@@ -479,6 +479,17 @@ textarea[aria-invalid="true"] { border-color: var(--error); }
 .rule-card p, .rule-card ul, .rule-card ol { margin-top: .5rem; color: var(--muted); }
 .rule-card ul, .rule-card ol { margin-bottom: 0; padding-inline-start: 1.35em; }
 .rule-card li + li { margin-top: .2rem; }
+.rule-card .timing-rule {
+  margin-top: .75rem;
+  padding: .62rem .78rem;
+  border-inline-start: .2rem solid var(--timing-accent);
+  border-radius: .5rem;
+  background: var(--surface-subtle);
+}
+.rule-card[data-grade="a"] { --timing-accent: var(--grade-a); }
+.rule-card[data-grade="b"] { --timing-accent: var(--grade-b); }
+.rule-card[data-grade="s"] { --timing-accent: var(--grade-s1); }
+.rule-card strong { color: var(--ink); }
 .general-rules, .draw-rules { margin-top: clamp(.7rem, 1.8vw, 1.15rem); }
 
 footer { border-top: 1px solid var(--border); background: var(--surface); padding-block: .45rem; }
