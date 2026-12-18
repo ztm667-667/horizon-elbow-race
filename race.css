@@ -519,7 +519,6 @@ footer span { color: var(--muted); }
 
 @media (max-width: 32rem) {
   .slots { grid-template-columns: minmax(0, 1fr); }
-  .slots .driver { grid-template-columns: 4.8rem minmax(0, 1fr); align-items: baseline; }
   .slots .driver + .driver { border-inline-start: 0; border-block-start: 1px solid var(--border); padding: .65rem 0 0; }
 }
 

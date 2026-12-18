@@ -22,7 +22,7 @@
     return lines;
   }
 
-  window.createRaceResultImage = cards => {
+  window.createRaceResultImage = (cards, roleAgreement = '') => {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas unavailable');
@@ -36,7 +36,7 @@
     const logo = document.querySelectorAll('#skytrace-shape path');
     const font = (weight, size) => { context.font = weight + ' ' + size + 'px ' + fontFamily; };
     const cardGap = 11;
-    const headerHeight = 98;
+    const headerHeight = 116;
 
     font(750, nameFontSize);
     const groups = Array.from(cards, card => {
@@ -46,18 +46,17 @@
         const role = driver.querySelector('.role');
         const name = driver.querySelector('.driver-name');
         return {
-          label: role.textContent,
-          badgeColor: color(role.classList.contains('role-b') ? '--grade-b'
-            : role.classList.contains('role-s') ? '--grade-s1' : '--grade-a'),
+          label: role?.textContent,
           direction: getComputedStyle(name).direction,
           name: name.textContent
         };
       });
       const columnWidth = (cardWidth - cardPadding * 2 - columnGap * (drivers.length - 1)) / drivers.length;
       for (const driver of drivers) driver.lines = wrapName(context, driver.name, columnWidth);
-      const driverHeight = 34 + nameLineHeight * Math.max(...drivers.map(driver => driver.lines.length));
+      const badgeOffset = drivers.some(driver => driver.label) ? 34 : 0;
+      const driverHeight = badgeOffset + nameLineHeight * Math.max(...drivers.map(driver => driver.lines.length));
       const height = cardPadding * 2 + (title ? 26 : 0) + driverHeight + (note ? 24 : 0);
-      return {title, note, drivers, columnWidth, driverHeight, height};
+      return {title, note, drivers, columnWidth, badgeOffset, driverHeight, height};
     });
 
     const height = headerHeight + margin + groups.reduce((sum, group) => sum + group.height + cardGap, -cardGap);
@@ -93,14 +92,15 @@
     context.fillStyle = gradient;
     context.fillRect(0, 0, width, height);
     text('地平线肘击赛 · 分组结果', margin, 32, color('--ink'), 750, 26);
+    text(roleAgreement, margin, 69, color('--muted'), 500, 15);
     context.save();
     context.translate(width - margin - 116, 39);
     context.scale(116 / 2077, 116 / 2077);
     context.fillStyle = color('--wordmark');
     for (const path of logo) context.fill(new Path2D(path.getAttribute('d')));
     context.restore();
-    rectangle(margin, 73, 47, 3, 1, color('--wordmark'));
-    rectangle(margin + 52, 73, 17, 3, 1, color('--grade-b'));
+    rectangle(margin, 94, 47, 3, 1, color('--wordmark'));
+    rectangle(margin + 52, 94, 17, 3, 1, color('--grade-b'));
 
     let y = headerHeight;
     for (const group of groups) {
@@ -113,14 +113,16 @@
       group.drivers.forEach((driver, index) => {
         const x = margin + cardPadding + index * (group.columnWidth + columnGap);
         if (index) rectangle(x - columnGap / 2, contentY, 1, group.driverHeight, 0, color('--border'));
-        font(750, 14);
-        const badgeWidth = Math.ceil(context.measureText(driver.label).width) + 16;
-        rectangle(x, contentY, badgeWidth, 24, 5, driver.badgeColor);
-        text(driver.label, x + 8, contentY + 4, color('--role-ink'), 750, 14);
+        if (driver.label) {
+          font(750, 14);
+          const badgeWidth = Math.ceil(context.measureText(driver.label).width) + 16;
+          rectangle(x, contentY, badgeWidth, 24, 5, color('--grade-s1'));
+          text(driver.label, x + 8, contentY + 4, color('--role-ink'), 750, 14);
+        }
         context.save();
         context.direction = driver.direction;
         driver.lines.forEach((line, row) => {
-          text(line, x, contentY + 34 + row * nameLineHeight, color('--ink'), 750, nameFontSize);
+          text(line, x, contentY + group.badgeOffset + row * nameLineHeight, color('--ink'), 750, nameFontSize);
         });
         context.restore();
       });

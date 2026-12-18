@@ -6,9 +6,9 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <meta name="theme-color" content="#eff5fb">
-  <meta name="description" content="手动输入或从图片识别参赛名单，随机匹配队友和 A／B 级角色，奇数人数时另抽 S1 自由人。">
+  <meta name="description" content="手动输入或从图片识别参赛名单，随机匹配队友，A／B 角色由队友自行商量，奇数人数时另抽 S1 自由人。">
   <meta property="og:title" content="地平线肘击赛">
-  <meta property="og:description" content="随机匹配队友和 A／B 级角色，查看玩法规则。">
+  <meta property="og:description" content="随机匹配队友，A／B 角色由队友自行商量。">
   <title>地平线肘击赛</title>
   <script>
     (() => {
@@ -54,7 +54,7 @@
       if (event.persisted && !location.hash) window.scrollTo({top: 0, behavior: 'instant'});
     });
   </script>
-  <link rel="stylesheet" href="./race.css?v=14">
+  <link rel="stylesheet" href="./race.css?v=15">
 </head>
 <body id="top">
   <a class="skip" href="#draw">跳到随机分组</a>
@@ -81,7 +81,7 @@
       <div class="hero-body">
         <div class="hero-copy">
           <h1 id="title">地平线<span>肘击赛</span></h1>
-          <p>两人一队。A 级护卫，B 级冲线。</p>
+          <p>两人一队，A／B 角色由队友自行商量。</p>
           <a class="button race-guide" href="https://docs.qq.com/sheet/DTkd0VUdzQkJVWmNY" target="_blank" rel="noopener" aria-label="腾讯文档：地平线6肘击赛规则及车辆推荐（在新标签页打开）">
             <span class="guide-source">腾讯文档</span>
             <span>规则及车辆推荐</span>
@@ -132,7 +132,7 @@
             </div>
             <p class="error" id="error" role="alert" hidden></p>
             <button id="draw-button" type="submit" class="button primary">随机分组</button>
-            <p class="privacy">图片和名单在本机处理，不上传。浏览器保留最近 12 小时的配对与 A／B 角色。</p>
+            <p class="privacy">图片和名单在本机处理，不上传。浏览器保留最近 12 小时的配对记录。</p>
           </form>
         </div>
         <div class="draw-panel">
@@ -144,7 +144,7 @@
           <p id="copy-feedback" class="copy-feedback" role="status"></p>
           <div id="empty" class="empty">
             <span class="flag" aria-hidden="true"></span>
-            <p>抽签后，这里会显示每组的 A／B 级车手。</p>
+            <p>抽签后，这里会显示每组的两位队友。</p>
           </div>
           <ol id="groups" class="groups" aria-label="本轮小组" hidden></ol>
           <div id="free-agent" class="groups" hidden></div>
@@ -159,7 +159,7 @@
           <span class="flag" aria-hidden="true"></span>
           <div>
             <strong>最先冲线的 B 级车为本组赢得比赛。</strong>
-            <p>每组两人，分别驾驶 A 级护卫车和 B 级冲线车。小组名次按 B 车的冲线顺序确定，A 车和 S1 自由人的名次不计入小组成绩。</p>
+            <p>每组两人，队友自行商量谁驾驶 A 级护卫车、谁驾驶 B 级冲线车。小组名次按 B 车的冲线顺序确定，A 车和 S1 自由人的名次不计入小组成绩。</p>
             <p>详细赛事规则、车辆限制和推荐车型请查看 <a href="https://docs.qq.com/sheet/DTkd0VUdzQkJVWmNY" target="_blank" rel="noopener">腾讯文档</a>。</p>
           </div>
         </div>
@@ -200,8 +200,8 @@
         <article class="rule-card draw-rules">
           <h3>抽签规则</h3>
           <ul>
-            <li>两人一组。奇数人数时，每位符合条件的人等概率成为 S1 自由人。</li>
-            <li>优先避开同一浏览器 12 小时内的旧配对。若本轮无法完全避开，重逢的两人按上一次的 A／B 角色互换。</li>
+            <li>抽签匹配队友，队内自行商量 A／B 角色。奇数人数时，每位符合条件的人等概率成为 S1 自由人。</li>
+            <li>优先避开同一浏览器 12 小时内的旧配对。无法完全避开时，允许再次同组。</li>
           </ul>
         </article>
       </div>
@@ -209,8 +209,8 @@
   </main>
   <footer><div class="wrap"><span>地平线肘击赛</span><a href="#top">返回顶部</a></div></footer>
 
-  <script src="./race-draw.js?v=2"></script>
-  <script src="./result-image.js?v=1"></script>
+  <script src="./race-draw.js?v=3"></script>
+  <script src="./result-image.js?v=2"></script>
   <script>
     const pageHeader = document.querySelector('header');
     const drawLink = pageHeader.querySelector('nav a[href="#draw"]');
@@ -264,6 +264,7 @@
     const freeAgent = document.querySelector('#free-agent');
     const copyButton = document.querySelector('#copy');
     const copyFeedback = document.querySelector('#copy-feedback');
+    const roleAgreement = '队内自行商量 A／B 角色。';
     const freeAgentRule = '只能肘击当前第一名的 B 级车';
     let currentDraw;
     let resultDownloadUrl;
@@ -279,9 +280,9 @@
       return node;
     }
 
-    function driver(label, roleClass, name) {
+    function driver(name) {
       const row = element('div', 'driver');
-      row.append(element('span', 'role ' + roleClass, label), element('bdi', 'driver-name', name));
+      row.append(element('bdi', 'driver-name', name));
       return row;
     }
 
@@ -351,25 +352,28 @@
       const groupCount = pairs.length;
       const cards = document.createDocumentFragment();
       for (let i = 0; i < groupCount; i++) {
-        const {a, b, repeated} = pairs[i];
+        const {players, repeated} = pairs[i];
         const title = '第 ' + (i + 1) + ' 组';
         const card = element('li', 'group');
         const slots = element('div', 'slots');
-        slots.append(driver('A 级护卫', '', a), driver('B 级冲线', 'role-b', b));
+        slots.append(...players.map(driver));
         card.append(element('h3', '', title), slots);
-        if (repeated) card.append(element('p', 'free-note', '12 小时内曾同组，A／B 已互换。'));
+        if (repeated) card.append(element('p', 'free-note', '12 小时内曾同组。'));
         cards.append(card);
       }
       groups.append(cards);
       groups.hidden = false;
       if (solo !== null) {
         const card = element('article', 'group');
-        card.append(driver('S1 自由人', 'role-s', solo), element('p', 'free-note', freeAgentRule + '。'));
+        const soloDriver = driver(solo);
+        soloDriver.prepend(element('span', 'role role-s', 'S1 自由人'));
+        card.append(soloDriver, element('p', 'free-note', freeAgentRule + '。'));
         freeAgent.append(card);
         freeAgent.hidden = false;
       }
       currentDraw = draw;
       status.textContent = '已抽出 ' + groupCount + ' 组' + (solo === null ? '。' : '，另有 1 名 S1 自由人。');
+      status.textContent += roleAgreement;
       if (!persisted) status.textContent += ' 浏览器无法保存历史，关闭或刷新此页后无法检查旧配对。';
       empty.hidden = true;
       copyButton.hidden = false;
@@ -382,7 +386,7 @@
       clearImageFeedback();
       copyButton.disabled = true;
       try {
-        const image = window.createRaceResultImage([...groups.children, ...freeAgent.children]);
+        const image = window.createRaceResultImage([...groups.children, ...freeAgent.children], roleAgreement);
         let copied = false;
         if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
           try {

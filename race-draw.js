@@ -59,8 +59,9 @@ const RaceDraw = (() => {
           const aKey = playerKey(a);
           const bKey = playerKey(b);
           if (!aKey || !bKey || aKey === bKey) continue;
-          const key = pairKey(aKey, bKey);
-          if (!entries.has(key) || entries.get(key)[2] < time) entries.set(key, [aKey, bKey, time]);
+          const players = [aKey, bKey].sort();
+          const key = JSON.stringify(players);
+          if (!entries.has(key) || entries.get(key)[2] < time) entries.set(key, [...players, time]);
         }
       }
     } catch {
@@ -198,12 +199,11 @@ const RaceDraw = (() => {
     const pairs = [];
     for (let i = 0; i < players.length; i++) {
       if (matches[i] < i) continue;
-      const a = players[i];
       const partner = matches[i];
-      const b = players[partner];
-      const previous = history.get(pairKey(keys[i], keys[partner]));
-      const swap = previous ? previous[0] === keys[i] : randomIndex(2) === 1;
-      pairs.push({a: swap ? b : a, b: swap ? a : b, repeated: Boolean(previous)});
+      pairs.push({
+        players: [players[i], players[partner]],
+        repeated: history.has(pairKey(keys[i], keys[partner]))
+      });
     }
     return shuffled(pairs);
   }
@@ -223,10 +223,9 @@ const RaceDraw = (() => {
     }
     const history = readHistory(now);
     const pairs = matchRoster(names.filter(name => name !== solo), history, enforcePools);
-    for (const {a, b} of pairs) {
-      const aKey = playerKey(a);
-      const bKey = playerKey(b);
-      history.set(pairKey(aKey, bKey), [aKey, bKey, now]);
+    for (const {players} of pairs) {
+      const keys = players.map(playerKey).sort();
+      history.set(JSON.stringify(keys), [...keys, now]);
     }
     const persisted = writeHistory(history);
     return {pairs, solo, persisted};
